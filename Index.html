@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🐂 လွန်ကြိုးဆွဲ - Royal</title>
+    <style>
+        :root {
+            --bg: #0a0a14; --card: rgba(20,20,40,0.92); --gold: #ffb700;
+            --red: #ff3355; --blue: #4477ff; --green: #00cc55; --purple: #8844ff;
+            --text: #fff; --muted: #888;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        
+        @keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+        @keyframes pulse { 0%,100%{transform:scale(1)}50%{transform:scale(1.04)} }
+        @keyframes slideUp { from{transform:translateY(80px);opacity:0}to{transform:translateY(0);opacity:1} }
+        @keyframes glow { 0%,100%{box-shadow:0 0 10px var(--gold)}50%{box-shadow:0 0 30px var(--gold),0 0 50px #ff6600} }
+        @keyframes legendary { 0%,100%{text-shadow:0 0 10px #ff0000}50%{text-shadow:0 0 30px #ffcc00} }
+        @keyframes wheelSpin { from{transform:rotate(0)}to{transform:rotate(1080deg)} }
+        @keyframes confettiFall { 0%{transform:translateY(-100vh) rotate(0)}100%{transform:translateY(100vh) rotate(720deg)} }
+        @keyframes comboShake { 0%,100%{transform:scale(1)}50%{transform:scale(1.3)} }
+        @keyframes bgFloat { 0%,100%{background-position:0% 50%}50%{background-position:100% 50%} }
+        @keyframes levelUp { 0%{transform:scale(0);opacity:0}50%{transform:scale(1.3)}100%{transform:scale(1);opacity:1} }
+        @keyframes crownBounce { 0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)} }
+        @keyframes achievementUnlock { 0%{transform:scale(0) rotate(-180deg)}100%{transform:scale(1) rotate(0)} }
+        @keyframes sparkle { 0%,100%{opacity:0;transform:scale(0)}50%{opacity:1;transform:scale(1)} }
+        
+        body {
+            background: var(--bg);
+            background-image: 
+                radial-gradient(ellipse at 30% 0%, rgba(255,183,0,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 100%, rgba(136,68,255,0.04) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0,100,255,0.03) 0%, transparent 70%);
+            background-size: 200% 200%;
+            animation: bgFloat 20s ease infinite;
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+        
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(10,10,20,0.97); backdrop-filter: blur(20px);
+            display: flex; justify-content: space-around; padding: 10px 5px 14px;
+            border-top: 1px solid rgba(255,255,255,0.08); z-index: 100;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 8px 14px; border-radius: 16px; color: #666; font-size: 11px; font-weight: 600; transition: all 0.25s; position: relative; }
+        .nav-item.active { color: var(--gold); }
+        .nav-icon { font-size: 24px; }
+        .nav-badge { position: absolute; top: -2px; right: 0; background: #ff3355; color: #fff; font-size: 9px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        
+        .screen { display: none; padding: 12px 14px; max-width: 520px; margin: 0 auto; animation: slideUp 0.35s ease; }
+        .screen.active { display: block; }
+        
+        .card { background: var(--card); border-radius: 18px; padding: 18px; margin: 10px 0; border: 1px solid rgba(255,255,255,0.06); backdrop-filter: blur(10px); }
+        .card-glow { box-shadow: 0 0 25px rgba(255,183,0,0.1), 0 0 50px rgba(255,100,0,0.05); }
+        .card-gradient { background: linear-gradient(135deg, rgba(255,183,0,0.1), rgba(255,100,0,0.05), rgba(136,68,255,0.05)); }
+        .card-royal { background: linear-gradient(135deg, rgba(255,183,0,0.15), rgba(255,215,0,0.08)); border: 2px solid var(--gold); }
+        
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; border: none; border-radius: 28px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; transition: all 0.2s; width: 100%; position: relative; overflow: hidden; }
+        .btn:active { transform: scale(0.95); }
+        .btn::after { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); transition: left 0.5s; }
+        .btn:active::after { left: 200%; }
+        .btn-green { background: linear-gradient(135deg, #008833, #00cc55); box-shadow: 0 4px 15px rgba(0,200,80,0.3); }
+        .btn-blue { background: linear-gradient(135deg, #2255dd, #4477ff); box-shadow: 0 4px 15px rgba(50,100,255,0.3); }
+        .btn-red { background: linear-gradient(135deg, #cc1122, #ff4455); box-shadow: 0 4px 15px rgba(255,50,50,0.3); }
+        .btn-gold { background: linear-gradient(135deg, #d49900, #ffcc00); color: #000; box-shadow: 0 4px 20px rgba(255,180,0,0.4); }
+        .btn-purple { background: linear-gradient(135deg, #6611dd, #9944ff); box-shadow: 0 4px 15px rgba(130,50,255,0.3); }
+        .btn-outline { background: transparent; border: 2px solid rgba(255,255,255,0.2); }
+        .btn-sm { padding: 9px 16px; font-size: 13px; width: auto; border-radius: 22px; }
+        .btn-lg { padding: 18px 30px; font-size: 18px; border-radius: 35px; }
+        
+        .input { width: 100%; padding: 14px 18px; background: rgba(0,0,0,0.45); border: 2px solid rgba(255,255,255,0.1); border-radius: 14px; color: #fff; font-size: 15px; margin: 6px 0; transition: all 0.3s; }
+        .input:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 15px rgba(255,183,0,0.1); }
+        
+        .badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(0,0,0,0.45); padding: 7px 14px; border-radius: 22px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); }
+        .badge-gold { border-color: var(--gold); color: var(--gold); }
+        .badge-green { border-color: #00cc55; color: #00ff66; }
+        .badge-red { border-color: #ff3355; color: #ff5566; }
+        .badge-purple { border-color: #8844ff; color: #aa77ff; }
+        .badge-vip { border-color: #ff6600; color: #ff8800; background: rgba(255,100,0,0.15); }
+        
+        .text-center { text-align: center; }
+        .text-muted { color: var(--muted); font-size: 12px; }
+        .mt-1 { margin-top: 10px; }
+        .mt-2 { margin-top: 18px; }
+        .flex { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .gap-1 { gap: 8px; }
+        .justify-center { justify-content: center; }
+        .items-center { align-items: center; }
+        .w-full { width: 100%; }
+        
+        /* ARENA */
+        .arena-box {
+            background: rgba(0,0,0,0.55); border-radius: 22px; padding: 20px 14px;
+            margin: 12px 0; border: 2px solid rgba(255,255,255,0.1);
+            position: relative; overflow: hidden;
+        }
+        .arena-row { display: flex; align-items: center; gap: 8px; }
+        .player-panel {
+            flex: 1; text-align: center; padding: 14px 10px;
+            border-radius: 18px; background: rgba(0,0,0,0.35);
+            border: 2px solid rgba(255,255,255,0.08); transition: all 0.4s;
+        }
+        .player-panel.winner {
+            border-color: var(--gold); background: rgba(255,183,0,0.18);
+            box-shadow: 0 0 35px rgba(255,183,0,0.35); animation: pulse 0.6s infinite;
+        }
+        .player-av { font-size: 42px; }
+        .player-nm { font-weight: 700; font-size: 13px; margin: 4px 0; }
+        .player-sc { font-size: 34px; font-weight: 900; color: var(--gold); }
+        
+        .tap-btn {
+            width: 100%; padding: 22px 10px; font-size: 28px; font-weight: 900;
+            border: none; border-radius: 18px; cursor: pointer; color: #fff;
+            background: linear-gradient(180deg, #ff5566, #dd2233);
+            box-shadow: 0 8px 0 #991122, 0 10px 25px rgba(255,50,50,0.3);
+            transition: all 0.05s; margin-top: 8px;
+        }
+        .tap-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #991122; }
+        .tap-btn.active {
+            background: linear-gradient(180deg, #ffb700, #ff8800);
+            box-shadow: 0 8px 0 #996600, 0 0 40px rgba(255,183,0,0.7);
+            animation: glow 0.8s infinite;
+        }
+        .tap-btn:disabled { opacity: 0.35; transform: none; cursor: not-allowed; }
+        
+        .rope-area { text-align: center; min-width: 55px; }
+        .rope-emoji { font-size: 45px; transition: all 0.1s; }
+        .rope-label { font-size: 10px; color: var(--muted); }
+        
+        .progress-track { height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; margin: 8px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #ff4444, #ffb700, #4444ff); border-radius: 5px; transition: width 0.1s; }
+        
+        /* COMBO */
+        .combo-popup {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            font-size: 40px; font-weight: 900; color: var(--gold);
+            z-index: 200; pointer-events: none; animation: comboShake 0.5s ease-out forwards;
+        }
+        
+        /* LEVEL UP */
+        .levelup-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8); z-index: 300;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column; gap: 15px;
+        }
+        .levelup-content {
+            animation: levelUp 0.8s ease; text-align: center;
+            font-size: 24px; font-weight: 900; color: var(--gold);
+        }
+        
+        /* WINNER */
+        .winner-banner {
+            background: linear-gradient(135deg, rgba(255,183,0,0.2), rgba(255,100,0,0.1));
+            border: 2px solid var(--gold); border-radius: 16px;
+            padding: 16px; margin: 10px 0; text-align: center;
+            font-size: 20px; font-weight: 900; color: var(--gold);
+            animation: pulse 0.5s infinite; display: none;
+        }
+        
+        /* CROWN */
+        .crown-icon { animation: crownBounce 1s ease infinite; display: inline-block; }
+        
+        /* LEVEL */
+        .level-card {
+            background: rgba(0,0,0,0.4); border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 14px; padding: 14px; cursor: pointer;
+            text-align: center; transition: all 0.3s;
+        }
+        .level-card.selected { border-color: var(--gold); background: rgba(255,183,0,0.1); }
+        .level-card:active { transform: scale(0.97); }
+        
+        /* WHEEL */
+        .wheel-wrap { position: relative; width: 170px; height: 170px; margin: 12px auto; }
+        .wheel { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#ffb700 0% 12.5%, #ff3355 12.5% 25%, #00cc55 25% 37.5%, #4477ff 37.5% 50%, #ff6600 50% 62.5%, #8844ff 62.5% 75%, #ffb700 75% 87.5%, #ff3355 87.5% 100%); border: 3px solid var(--gold); transition: transform 3.5s cubic-bezier(0.17,0.67,0.12,0.99); }
+        .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 35px; height: 35px; background: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 2px solid var(--gold); z-index: 1; }
+        .wheel-pointer { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 28px; z-index: 2; }
+        
+        /* CHAT */
+        .chat-box { background: rgba(0,0,0,0.45); border-radius: 12px; height: 130px; overflow-y: auto; padding: 10px; margin: 6px 0; font-size: 12px; text-align: left; }
+        .chat-msg { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .chat-name { color: var(--gold); font-weight: 700; }
+        
+        .toast { position: fixed; top: 18px; right: 18px; background: var(--card); border: 1px solid var(--gold); border-radius: 14px; padding: 14px 20px; z-index: 200; font-size: 14px; font-weight: 700; display: none; box-shadow: 0 8px 30px rgba(0,0,0,0.6); }
+        
+        /* ACHIEVEMENT */
+        .ach-popup {
+            position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
+            background: var(--card); border: 2px solid var(--gold);
+            border-radius: 16px; padding: 15px 25px; z-index: 250;
+            font-weight: 700; color: var(--gold); animation: achievementUnlock 0.6s ease;
+            display: flex; align-items: center; gap: 10px; font-size: 16px;
+        }
+        
+        /* SPARKLE */
+        .sparkle {
+            position: fixed; pointer-events: none; z-index: 299;
+            font-size: 20px; animation: sparkle 0.8s ease-out forwards;
+        }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+        
+        .list-item { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); cursor: pointer; border-radius: 10px; font-size: 13px; transition: all 0.2s; }
+        .list-item:active { background: rgba(255,255,255,0.04); }
+        
+        .streak-badge { animation: pulse 0.5s infinite; }
+        
+        .copy-btn { color: var(--gold); cursor: pointer; text-decoration: underline; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+<div id="levelupOverlay" class="levelup-overlay" style="display:none;" onclick="this.style.display='none'"></div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="navTo('home')"><span class="nav-icon">🏠</span>Home</div>
+    <div class="nav-item" onclick="navTo('play')"><span class="nav-icon">⚔️</span>ဆော့မယ်</div>
+    <div class="nav-item" onclick="navTo('train')"><span class="nav-icon">🏋️</span>Training</div>
+    <div class="nav-item" onclick="navTo('wallet')"><span class="nav-icon">💳</span>Wallet</div>
+    <div class="nav-item" onclick="navTo('profile')"><span class="nav-icon">👤</span>Profile</div>
+</nav>
+
+<!-- ========== LOGIN ========== -->
+<div class="screen active" id="screen-login">
+    <div class="card card-gradient text-center" style="padding:30px;">
+        <div style="font-size:80px;animation:float 3s ease infinite;">🐂</div>
+        <h1 style="color:var(--gold);font-size:28px;">လွန်ကြိုးဆွဲ</h1>
+        <p style="font-size:15px;">Royal Edition 👑</p>
+        <button class="btn btn-green btn-lg" onclick="doRegister()">✨ အကောင့်ဖွင့်မည်</button>
+        <button class="btn btn-blue" onclick="showLoginForm()">🔑 အကောင့်ဝင်မည်</button>
+        <div id="loginForm" style="display:none;margin-top:10px;">
+            <input type="text" class="input" id="loginName" placeholder="နာမည် / User ID">
+            <input type="password" class="input" id="loginPass" placeholder="စကားဝှက်">
+            <button class="btn btn-blue" onclick="doLogin()">ဝင်မည်</button>
+        </div>
+        <p id="loginMsg" class="text-muted mt-1"></p>
+    </div>
+</div>
+
+<!-- ========== REGISTER ========== -->
+<div class="screen" id="screen-register">
+    <div class="card text-center">
+        <h2 style="color:var(--gold);">✨ အကောင့်ဖွင့်</h2>
+        <input type="text" class="input" id="regName" placeholder="နာမည်" maxlength="12">
+        <input type="password" class="input" id="regPass" placeholder="စကားဝှက်" maxlength="20">
+        <button class="btn btn-green" onclick="createAccount()">✅ ဖွင့်မည် (🎁 1,000 Pts)</button>
+        <p id="regMsg" class="text-muted mt-1"></p>
+        <button class="btn btn-outline btn-sm" onclick="navTo('login')">← ပြန်</button>
+    </div>
+</div>
+
+<!-- ========== HOME ========== -->
+<div class="screen" id="screen-home">
+    <!-- Profile Card -->
+    <div class="card card-gradient card-glow">
+        <div class="flex items-center gap-1">
+            <div style="font-size:55px;position:relative;" id="homeAvatarWrap">🐂<span id="homeCrown" style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:20px;display:none;" class="crown-icon">👑</span></div>
+            <div>
+                <h2 id="homeName" style="color:var(--gold);">---</h2>
+                <span class="badge badge-gold" id="homeRank">🥉 Bronze</span>
+                <span class="badge">🆔 <span id="homeUID">---</span> <span class="copy-btn" onclick="copyUID()">[ကူး]</span></span>
+            </div>
+        </div>
+        <div class="flex gap-1 mt-1 justify-center flex-wrap">
+            <span class="badge">💰 <b id="homePts">0</b></span>
+            <span class="badge">🏆 <b id="homeWins">0</b></span>
+            <span class="badge badge-red streak-badge" id="homeStreak" style="display:none;">🔥 x0</span>
+            <span class="badge badge-vip" id="homeVIP" style="display:none;">💎 VIP</span>
+        </div>
+    </div>
+    
+    <!-- Achievements -->
+    <div class="card mt-1">
+        <h3 style="color:var(--gold);">🏅 အောင်မြင်မှုများ</h3>
+        <div class="flex flex-wrap gap-1" id="homeAchievements"></div>
+    </div>
+    
+    <!-- Lucky Wheel -->
+    <div class="card text-center mt-1">
+        <h3 style="color:#ff6600;">🎪 နေ့စဉ်ကံစမ်းမဲ</h3>
+        <div class="wheel-wrap">
+            <div class="wheel-pointer">▼</div>
+            <div class="wheel" id="wheel" onclick="spinWheel()"></div>
+            <div class="wheel-center">🎯</div>
+        </div>
+        <p class="text-muted">နှိပ်၍ လှည့်ပါ (တစ်နေ့ ၁ကြိမ်)</p>
+    </div>
+    
+    <div class="grid-2 mt-1">
+        <button class="btn btn-green btn-lg" onclick="navTo('play')" style="flex-direction:column;padding:16px;"><span style="font-size:28px;">⚔️</span>ဆော့မယ်</button>
+        <button class="btn btn-purple btn-lg" onclick="navTo('train')" style="flex-direction:column;padding:16px;"><span style="font-size:28px;">🏋️</span>Training</button>
+    </div>
+</div>
+
+<!-- ========== PLAY ========== -->
+<div class="screen" id="screen-play">
+    <div class="card">
+        <h2 class="text-center" style="color:var(--gold);">⚔️ Level ရွေးပါ</h2>
+        <div class="grid-4 mt-1">
+            <div class="level-card selected" id="lvlEasy" onclick="selectLevel('easy')"><div style="font-size:35px;">🟢</div><b>Easy</b><br><span class="text-muted">50 Pts</span><br><span style="color:#0f0;">+100</span></div>
+            <div class="level-card" id="lvlMedium" onclick="selectLevel('medium')"><div style="font-size:35px;">🟡</div><b>Medium</b><br><span class="text-muted">100 Pts</span><br><span style="color:#0f0;">+200</span></div>
+            <div class="level-card" id="lvlHard" onclick="selectLevel('hard')"><div style="font-size:35px;">🟠</div><b>Hard</b><br><span class="text-muted">200 Pts</span><br><span style="color:#0f0;">+400</span></div>
+            <div class="level-card" id="lvlExtreme" onclick="selectLevel('extreme')"><div style="font-size:35px;">🔴</div><b>Extreme</b><br><span class="text-muted">500 Pts</span><br><span style="color:#0f0;">+1000</span></div>
+        </div>
+    </div>
+    
+    <div class="card mt-1">
+        <div class="flex items-center gap-1 mb-1"><span class="badge badge-gold">🏟️ Lobby</span><span class="badge">💰 <b id="lPts">0</b></span></div>
+        <div id="lobbyList" style="max-height:200px;overflow-y:auto;"></div>
+        <button class="btn btn-green mt-1" onclick="joinLobby()">🟢 ပွဲစောင့်မည်</button>
+        <p id="lMsg" class="text-muted text-center mt-1"></p>
+    </div>
+</div>
+
+<!-- ========== TRAINING ========== -->
+<div class="screen" id="screen-train">
+    <div class="card">
+        <h2 class="text-center" style="color:var(--gold);">🏋️ Training Mode</h2>
+        <p class="text-muted text-center">AI နဲ့ လေ့ကျင့်ပါ (Point မကုန်ပါ)</p>
+        <div class="grid-4 mt-1">
+            <div class="level-card selected" id="trLvlEasy" onclick="selectTrainLevel('easy')"><div style="font-size:30px;">🟢</div><b>Easy</b></div>
+            <div class="level-card" id="trLvlMedium" onclick="selectTrainLevel('medium')"><div style="font-size:30px;">🟡</div><b>Medium</b></div>
+            <div class="level-card" id="trLvlHard" onclick="selectTrainLevel('hard')"><div style="font-size:30px;">🟠</div><b>Hard</b></div>
+            <div class="level-card" id="trLvlExtreme" onclick="selectTrainLevel('extreme')"><div style="font-size:30px;">🔴</div><b>Extreme</b></div>
+        </div>
+        <button class="btn btn-purple btn-lg mt-2" onclick="startTraining()">🏋️ လေ့ကျင့်စတင်မည်</button>
+    </div>
+</div>
+
+<!-- ========== GAME PLAY ========== -->
+<div class="screen" id="screen-gameplay">
+    <div class="card text-center">
+        <h2 style="color:var(--gold);" id="gpTitle">⚡ ဆွဲကြစို့!</h2>
+        <span class="badge" id="gpMode">Online</span>
+        <span class="badge badge-gold">ဆု: <b id="gpReward">+100</b></span>
+    </div>
+    
+    <div class="arena-box">
+        <div class="arena-row">
+            <div class="player-panel" id="leftBox">
+                <div class="player-av" id="leftAv">🐂</div>
+                <div class="player-nm" id="leftNm">သင်</div>
+                <div class="player-sc" id="leftSc">0</div>
+                <button class="tap-btn active" id="leftBtn" onclick="gameTap('L')">👆 နှိပ်!</button>
+            </div>
+            <div class="rope-area">
+                <div class="rope-emoji" id="ropeEmoji">⚪</div>
+                <div class="rope-label" id="ropeLabel">အလယ်</div>
+            </div>
+            <div class="player-panel" id="rightBox">
+                <div class="player-av" id="rightAv">🤖</div>
+                <div class="player-nm" id="rightNm">ပြိုင်ဘက်</div>
+                <div class="player-sc" id="rightSc">0</div>
+                <button class="tap-btn" id="rightBtn" onclick="gameTap('R')">👆 နှိပ်!</button>
+            </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="ropeProgress" style="width:50%;"></div></div>
+        <div class="flex gap-1 justify-center"><span style="color:#ff6666;">◄ ဘယ်</span><span style="flex:1;"></span><span style="color:#6666ff;">ညာ ►</span></div>
+    </div>
+    
+    <div class="card" id="chatCard">
+        <div class="chat-box" id="gameChat"><p class="text-muted">💬 Chat...</p></div>
+        <div class="flex gap-1"><input type="text" class="input" id="chatInput" placeholder="စာရိုက်..." style="flex:1;"><button class="btn btn-blue btn-sm" onclick="sendGameChat()" style="width:auto;">📨</button></div>
+    </div>
+    
+    <div class="winner-banner" id="winnerBanner"></div>
+    <button class="btn btn-red mt-1" onclick="exitGame()">🚪 ထွက်မည်</button>
+</div>
+
+<!-- ========== CHAT ========== -->
+<div class="screen" id="screen-chat">
+    <div class="card">
+        <h2 class="text-center" style="color:var(--gold);">💬 Chat</h2>
+        <div class="flex gap-1 mb-1"><button class="btn btn-blue btn-sm" onclick="showUserChats()">👤 Users</button><button class="btn btn-red btn-sm" onclick="showAdminChat()">👑 Admin</button></div>
+        <div class="chat-box" id="chatArea" style="height:200px;"><p class="text-muted">Chat...</p></div>
+        <div class="flex gap-1"><input type="text" class="input" id="mainChatInput" placeholder="စာရိုက်..." style="flex:1;"><button class="btn btn-blue btn-sm" onclick="sendMainChat()">📨</button></div>
+        <div id="chatUsers" style="display:none;margin-top:10px;"><h4 style="color:var(--gold);">User</h4><div id="chatUserList" style="max-height:200px;overflow-y:auto;"></div><button class="btn btn-outline btn-sm mt-1" onclick="document.getElementById('chatUsers').style.display='none'">ပိတ်</button></div>
+    </div>
+</div>
+
+<!-- ========== WALLET ========== -->
+<div class="screen" id="screen-wallet">
+    <div class="card text-center">
+        <h2 style="color:var(--gold);">💳 Wallet</h2>
+        <span class="badge badge-gold" style="font-size:20px;padding:12px 25px;">💰 <b id="walPts" style="font-size:30px;">0</b> Pts</span>
+        
+        <h3 style="color:#ff6600;margin-top:15px;">💰 Points ဝယ်ရန် (Wave/KPay)</h3>
+        <div class="card" style="background:rgba(0,200,80,0.08);border:1px solid #00cc55;">
+            <b style="color:#00ff66;">Admin သို့ ငွေလွှဲရန်</b><br>
+            <span>Wave: <b id="admWave">09XXXXXXXXX</b> <span class="copy-btn" onclick="copyText('admWave')">[ကူး]</span></span><br>
+            <span>KPay: <b id="admKpay">09XXXXXXXXX</b> <span class="copy-btn" onclick="copyText('admKpay')">[ကူး]</span></span>
+        </div>
+        <p class="text-muted">ဈေးနှုန်းများ (လျှော့ဈေးမရှိပါ):</p>
+        <div class="grid-3 mt-1">
+            <div class="list-item" onclick="selectBuyPkg(1000,1000)" id="pkg1000" style="flex-direction:column;text-align:center;"><b>1,000 Pts</b><span class="badge badge-gold">1,000 Ks</span></div>
+            <div class="list-item" onclick="selectBuyPkg(5000,5000)" id="pkg5000" style="flex-direction:column;text-align:center;"><b>5,000 Pts</b><span class="badge badge-gold">5,000 Ks</span></div>
+            <div class="list-item" onclick="selectBuyPkg(10000,10000)" id="pkg10000" style="flex-direction:column;text-align:center;"><b>10,000 Pts</b><span class="badge badge-gold">10,000 Ks</span></div>
+        </div>
+        <div class="grid-2 mt-1"><div class="list-item text-center" id="buyWave" onclick="selectBuyMethod('wave')">📱 Wave</div><div class="list-item text-center" id="buyKpay" onclick="selectBuyMethod('kpay')">📱 KPay</div></div>
+        <input type="text" class="input" id="buyPhone" placeholder="လွှဲမည့်သူ ဖုန်းနံပါတ်">
+        <input type="file" id="buySS" accept="image/*" style="display:none;" onchange="previewBuySS()">
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('buySS').click()">📸 လွှဲပြေစာ Screenshot</button>
+        <img id="buySSPreview" style="display:none;max-width:120px;border-radius:8px;margin:5px auto;border:2px solid var(--gold);">
+        <button class="btn btn-gold mt-1" onclick="submitBuy()">📤 တင်မည်</button>
+        
+        <h3 style="color:#00ff66;margin-top:15px;">💵 ငွေထုတ်ရန်</h3>
+        <input type="number" class="input" id="coAmt" placeholder="Points (5,000+)" min="5000">
+        <div class="grid-2 mt-1"><div class="list-item text-center" id="coWave" onclick="selectCO('wave')">📱 Wave</div><div class="list-item text-center" id="coKpay" onclick="selectCO('kpay')">📱 KPay</div></div>
+        <input type="text" class="input" id="coPhone" placeholder="ငွေလက်ခံမည့် ဖုန်း">
+        <button class="btn btn-gold mt-1" onclick="doCashOut()">💵 ထုတ်မည်</button>
+        
+        <h3 style="color:#4477ff;margin-top:15px;">📤 User ချင်း လွှဲ</h3>
+        <div class="flex gap-1"><input type="text" class="input" id="tfUID" placeholder="User ID" style="flex:1;"><input type="number" class="input" id="tfAmt" placeholder="Pts" style="flex:1;"></div>
+        <button class="btn btn-blue mt-1" onclick="transferPoints()">📤 လွှဲမည်</button>
+        <p id="walMsg" class="text-muted text-center mt-1"></p>
+    </div>
+</div>
+
+<!-- ========== PROFILE ========== -->
+<div class="screen" id="screen-profile">
+    <div class="card text-center">
+        <div style="font-size:70px;position:relative;">🐂<span id="profCrown" style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:20px;display:none;" class="crown-icon">👑</span></div>
+        <h2 id="profName" style="color:var(--gold);">---</h2>
+        <span class="badge">🆔 <b id="profUID">---</b> <span class="copy-btn" onclick="copyUID()">[ကူး]</span></span>
+        <span class="badge badge-gold" id="profRank"></span>
+        <div class="flex gap-1 justify-center mt-1">
+            <span class="badge">💰 <b class="gold" id="profPts">0</b></span>
+            <span class="badge">🏆 <b id="profWins">0</b></span>
+            <span class="badge badge-vip" id="profVIP" style="display:none;">💎 VIP</span>
+        </div>
+        <button class="btn btn-red btn-sm mt-1" onclick="doLogout()">🚪 ထွက်မည်</button>
+        <button class="btn btn-outline btn-sm mt-1" onclick="navTo('admin')">👑 Admin</button>
+    </div>
+</div>
+
+<!-- ========== ADMIN ========== -->
+<div class="screen" id="screen-admin">
+    <div class="card">
+        <h2 class="text-center" style="color:#ff4444;">👑 Admin Panel</h2>
+        <input type="password" class="input" id="adminPass" placeholder="Password">
+        <button class="btn btn-red" onclick="adminLogin()">ဝင်မည်</button>
+        <div id="adminPanel" style="display:none;">
+            <div class="flex gap-1 mt-1" style="overflow-x:auto;">
+                <button class="btn btn-sm" style="background:#333;" onclick="adminTab='users';adminRefresh();">👤 Users</button>
+                <button class="btn btn-sm" style="background:#333;" onclick="adminTab='detail';adminRefresh();">🔍 Detail</button>
+                <button class="btn btn-sm" style="background:#333;" onclick="adminTab='buy';adminRefresh();">💰 ဝယ်</button>
+                <button class="btn btn-sm" style="background:#333;" onclick="adminTab='cashout';adminRefresh();">💵 ထုတ်</button>
+                <button class="btn btn-sm" style="background:#333;" onclick="adminTab='bank';adminRefresh();">🏦 Bank</button>
+                <button class="btn btn-sm" style="background:#333;" onclick="adminTab='msg';adminRefresh();">💬 Msg</button>
+            </div>
+            <div id="adminContent" style="max-height:350px;overflow-y:auto;margin-top:10px;"></div>
+            <div id="adminAction" class="mt-1"></div>
+        </div>
+        <p id="adminMsg" class="text-muted text-center"></p>
+        <button class="btn btn-outline btn-sm" onclick="navTo('profile')">← ပြန်</button>
+    </div>
+</div>
+
+<script>
+// ==================== AUDIO ====================
+var AC=window.AudioContext||window.webkitAudioContext,actx=null;
+function iA(){if(!actx)actx=new AC();}
+function snd(f,t,d,v){if(!actx)return;try{var o=actx.createOscillator(),g=actx.createGain();o.type=t;o.frequency.setValueAtTime(f,actx.currentTime);g.gain.setValueAtTime(v||0.06,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+function sfxTap(){snd(200,'square',0.05,0.03);}
+function sfxWin(){snd(523,'triangle',0.12,0.1);setTimeout(function(){snd(659,'triangle',0.1,0.1);setTimeout(function(){snd(784,'triangle',0.3,0.15);},120);},150);}
+function sfxLose(){snd(100,'sawtooth',0.3,0.06);}
+function sfxClick(){snd(800,'sine',0.03,0.02);}
+function sfxBuy(){snd(660,'triangle',0.08,0.08);setTimeout(function(){snd(880,'triangle',0.1,0.1);},100);}
+function sfxTransfer(){snd(880,'triangle',0.06,0.08);setTimeout(function(){snd(1100,'triangle',0.08,0.1);},80);}
+function sfxCombo(){snd(400,'square',0.06,0.05);setTimeout(function(){snd(600,'square',0.06,0.05);},60);}
+function sfxLevelUp(){snd(660,'triangle',0.1,0.1);setTimeout(function(){snd(880,'triangle',0.1,0.1);setTimeout(function(){snd(1100,'triangle',0.2,0.15);},100);},120);}
+function sfxWheel(){snd(300,'sine',0.05,0.03);}
+function sfxAchievement(){snd(440,'triangle',0.08,0.08);setTimeout(function(){snd(660,'triangle',0.1,0.1);setTimeout(function(){snd(880,'triangle',0.15,0.12);},100);},100);}
+
+// ==================== TOAST ====================
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='flex';setTimeout(function(){t.style.display='none';},2800);}
+
+// ==================== ACHIEVEMENT ====================
+function showAchievement(name,icon){
+    var el=document.createElement('div');el.className='ach-popup';
+    el.innerHTML=icon+' '+name+' သော့ဖွင့်ပြီး!';
+    document.body.appendChild(el);sfxAchievement();
+    setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},2500);
+}
+
+// ==================== LEVEL UP ====================
+function showLevelUp(newRank){
+    var ov=document.getElementById('levelupOverlay');
+    ov.innerHTML='<div class="levelup-content"><div style="font-size:60px;">🎉</div><div style="font-size:28px;">Rank Up!</div><div style="font-size:40px;">'+newRank+'</div><p style="color:#aaa;">နှိပ်၍ ဆက်သွားပါ</p></div>';
+    ov.style.display='flex';sfxLevelUp();
+    setTimeout(function(){ov.style.display='none';},3000);
+}
+
+// ==================== SPARKLE ====================
+function showSparkles(count){
+    for(var i=0;i<count;i++){
+        var el=document.createElement('div');el.className='sparkle';
+        el.textContent=['✨','⭐','💫','🌟','⚡'][Math.floor(Math.random()*5)];
+        el.style.left=Math.random()*100+'%';el.style.top=Math.random()*100+'%';
+        document.body.appendChild(el);
+        setTimeout(function(e){if(e.parentNode)e.parentNode.removeChild(e);},900,el);
+    }
+}
+
+// ==================== COMBO ====================
+function showCombo(n){
+    var el=document.createElement('div');el.className='combo-popup';el.textContent='COMBO x'+n+'!';
+    document.body.appendChild(el);sfxCombo();
+    setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},600);
+}
+
+// ==================== COPY ====================
+function copyText(id){var el=document.getElementById(id);if(el&&navigator.clipboard){navigator.clipboard.writeText(el.textContent);toast('✅ ကူးပြီး!');}}
+function copyUID(){
+    var uid=did;if(navigator.clipboard){navigator.clipboard.writeText(uid);toast('✅ User ID ကူးပြီး!');}
+}
+
+// ==================== DATA ====================
+var did=localStorage.getItem('did')||'';
+if(!did){did='D'+Date.now();localStorage.setItem('did',did);}
+function gA(){return JSON.parse(localStorage.getItem('acc_'+did)||'null');}
+function sA(a){localStorage.setItem('acc_'+did,JSON.stringify(a));}
+function dA(){localStorage.removeItem('acc_'+did);}
+function gAll(){var all=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.startsWith('acc_')){var a=JSON.parse(localStorage.getItem(k));if(a&&a.name)all.push({...a,uid:k.replace('acc_',''),fullUID:k.replace('acc_','')});}}return all;}
+function gByUID(uid){return JSON.parse(localStorage.getItem('acc_'+uid)||'null');}
+function gByName(n){var all=gAll();for(var i=0;i<all.length;i++){if(all[i].name.toLowerCase()===n.toLowerCase())return all[i];}return null;}
+function nExists(n){return!!gByName(n);}
+function gLobby(){return JSON.parse(localStorage.getItem('lobby')||'[]');}
+function sLobby(l){localStorage.setItem('lobby',JSON.stringify(l));}
+function gGame(){return JSON.parse(localStorage.getItem('game')||'null');}
+function sGame(g){localStorage.setItem('game',JSON.stringify(g));}
+function cGame(){localStorage.removeItem('game');}
+function gCR(){return JSON.parse(localStorage.getItem('gcr')||'[]');}
+function sCR(r){localStorage.setItem('gcr',JSON.stringify(r));}
+function gMsgs(uid){return JSON.parse(localStorage.getItem('msgs_'+uid)||'[]');}
+function sMsgs(uid,m){var ms=gMsgs(uid);ms.push(m);if(ms.length>50)ms=ms.slice(-50);localStorage.setItem('msgs_'+uid,JSON.stringify(ms));}
+function gAdminMsgs(){return JSON.parse(localStorage.getItem('admin_msgs')||'[]');}
+function sAdminMsgs(m){var ms=gAdminMsgs();ms.push(m);localStorage.setItem('admin_msgs',JSON.stringify(ms));}
+function gTF(){return JSON.parse(localStorage.getItem('tf_'+did)||'[]');}
+function sTF(t){localStorage.setItem('tf_'+did,JSON.stringify(t));}
+
+// ==================== ACHIEVEMENTS ====================
+var achievements=[
+    {id:'first_win',name:'ပထမဆုံးအနိုင်',icon:'🏆',cond:function(a){return a.wins>=1;}},
+    {id:'win10',name:'အနိုင် ၁၀ ပွဲ',icon:'🥇',cond:function(a){return a.wins>=10;}},
+    {id:'win50',name:'အနိုင် ၅၀ ပွဲ',icon:'👑',cond:function(a){return a.wins>=50;}},
+    {id:'rich',name:'သူဌေး (10k Pts)',icon:'💰',cond:function(a){return a.points>=10000;}},
+    {id:'streak5',name:'Win Streak 5',icon:'🔥',cond:function(a){return a.bestStreak>=5;}},
+    {id:'vip',name:'VIP (50k Pts)',icon:'💎',cond:function(a){return a.totalBought>=50000;}},
+];
+function getAchievements(a){
+    var earned=JSON.parse(localStorage.getItem('ach_'+did)||'[]');
+    return achievements.filter(function(ach){return earned.indexOf(ach.id)===-1&&ach.cond(a);});
+}
+
+// ==================== ADMIN BANK ====================
+var adminBank=JSON.parse(localStorage.getItem('adminBank')||'{"wave":"09420123456","kpay":"09420123456"}');
+function saveAdminBank(){localStorage.setItem('adminBank',JSON.stringify(adminBank));}
+
+// ==================== LEVELS ====================
+var levels={easy:{name:'Easy',icon:'🟢',cost:50,reward:100,aiSpeed:900},medium:{name:'Medium',icon:'🟡',cost:100,reward:200,aiSpeed:600},hard:{name:'Hard',icon:'🟠',cost:200,reward:400,aiSpeed:400},extreme:{name:'Extreme',icon:'🔴',cost:500,reward:1000,aiSpeed:250}};
+var selLevel='easy',trainLevel='easy';
+
+// ==================== RANKS ====================
+var ranks=[{name:'🥉 Bronze',cls:'rank-bronze',lvl:0,min:0},{name:'🥈 Silver',cls:'rank-silver',lvl:1,min:10},{name:'🥇 Gold',cls:'rank-gold',lvl:2,min:30},{name:'💠 Platinum',cls:'rank-platinum',lvl:3,min:60},{name:'💎 Diamond',cls:'rank-diamond',lvl:4,min:100},{name:'👑 Master',cls:'rank-master',lvl:5,min:180},{name:'🔥 Legend',cls:'rank-legend',lvl:6,min:300}];
+function gRank(w){for(var i=ranks.length-1;i>=0;i--){if(w>=ranks[i].min)return ranks[i];}return ranks[0];}
+function canPlay(w1,w2){return Math.abs(gRank(w1).lvl-gRank(w2).lvl)<=1;}
+
+// ==================== CROWN ====================
+function getCrownUsers(){
+    var all=gAll();all.sort(function(a,b){return(b.wins||0)-(a.wins||0);});
+    return all.slice(0,3);
+}
+function hasCrown(uid){var crowns=getCrownUsers();for(var i=0;i<crowns.length;i++){if(crowns[i].uid===uid)return i+1;}return 0;}
+
+// ==================== NAVIGATION ====================
+var screens=['login','register','home','play','train','gameplay','chat','wallet','profile','admin'];
+function navTo(id){
+    iA();sfxClick();
+    if(!gA()&&id!=='login'&&id!=='register'){id='login';}
+    for(var i=0;i<screens.length;i++){var el=document.getElementById('screen-'+screens[i]);if(el)el.classList.remove('active');}
+    var el=document.getElementById('screen-'+id);if(el)el.classList.add('active');
+    var items=document.querySelectorAll('.nav-item'),nm={home:0,play:1,train:2,gameplay:1,chat:3,wallet:4,profile:5,admin:5};
+    for(var i=0;i<items.length;i++)items[i].classList.remove('active');
+    var idx=nm[id]!==undefined?nm[id]:0;if(items[idx])items[idx].classList.add('active');
+    if(id==='home')refreshHome();if(id==='play'){refreshLobby();refreshLevelSel();}
+    if(id==='train')refreshTrainLevelSel();if(id==='wallet')refreshWallet();
+    if(id==='profile')refreshProf();if(id==='chat')refreshChatScreen();
+    document.getElementById('admWave').textContent=adminBank.wave;
+    document.getElementById('admKpay').textContent=adminBank.kpay;
+}
+function showLoginForm(){document.getElementById('loginForm').style.display='block';}
+
+// ==================== LOGIN/REGISTER ====================
+function createAccount(){
+    var n=document.getElementById('regName').value.trim(),p=document.getElementById('regPass').value.trim();
+    if(gA()){document.getElementById('regMsg').textContent='❌ အကောင့်ရှိပြီး';return;}
+    if(n.length<2||p.length<4){document.getElementById('regMsg').textContent='❌ ဖြည့်ပါ';return;}
+    if(nExists(n)){document.getElementById('regMsg').textContent='❌ သုံးထား';return;}
+    sA({name:n,pass:p,points:1000,wins:0,games:0,streak:0,bestStreak:0,totalBought:0,lastWheel:''});
+    sfxWin();toast('အကောင့်ဖွင့်ပြီး! 1,000 Pts');navTo('home');refreshHome();
+}
+function doRegister(){navTo('register');}
+function doLogin(){
+    var n=document.getElementById('loginName').value.trim(),p=document.getElementById('loginPass').value.trim();
+    if(!n||!p){document.getElementById('loginMsg').textContent='❌';return;}
+    if(gA()){document.getElementById('loginMsg').textContent='❌ ရှိပြီး';return;}
+    var f=(n.length>=10&&n.startsWith('D'))?gByUID(n):gByName(n);
+    if(!f||f.pass!==p){document.getElementById('loginMsg').textContent='❌ မှား';return;}
+    sA(f);toast('ဝင်ပြီး!');navTo('home');refreshHome();
+}
+
+// ==================== REFRESH ====================
+function refreshHome(){
+    var a=gA();if(!a)return;
+    document.getElementById('homeName').textContent=a.name;
+    document.getElementById('homeUID').textContent=did;
+    var r=gRank(a.wins||0),prevRank=document.getElementById('homeRank').textContent;
+    document.getElementById('homeRank').innerHTML='<span class="'+r.cls+'">'+r.name+'</span>';
+    if(prevRank&&prevRank!==r.name)showLevelUp(r.name);
+    document.getElementById('homePts').textContent=a.points;document.getElementById('homeWins').textContent=a.wins||0;
+    if(a.streak>1){document.getElementById('homeStreak').style.display='inline-flex';document.getElementById('homeStreak').textContent='🔥 x'+a.streak;}else{document.getElementById('homeStreak').style.display='none';}
+    // VIP
+    var isVIP=(a.totalBought||0)>=50000;
+    document.getElementById('homeVIP').style.display=isVIP?'inline-flex':'none';
+    // Crown
+    var crown=hasCrown(did);
+    document.getElementById('homeCrown').style.display=crown?'block':'none';
+    if(crown)document.getElementById('homeCrown').textContent=crown===1?'👑':crown===2?'👑':'👑';
+    // Achievements
+    var earned=JSON.parse(localStorage.getItem('ach_'+did)||'[]');
+    var newAch=getAchievements(a);
+    var achHTML='';
+    for(var i=0;i<achievements.length;i++){
+        var ach=achievements[i],unlocked=earned.indexOf(ach.id)>-1;
+        achHTML+='<span class="badge '+(unlocked?'badge-gold':'')+'" style="opacity:'+(unlocked?'1':'0.4')+';">'+ach.icon+' '+(unlocked?ach.name:'???')+'</span>';
+    }
+    document.getElementById('homeAchievements').innerHTML=achHTML||'<span class="text-muted">ဆက်ကြိုးစားပါ</span>';
+    // Grant new achievements
+    for(var i=0;i<newAch.length;i++){
+        earned.push(newAch[i].id);localStorage.setItem('ach_'+did,JSON.stringify(earned));
+        showAchievement(newAch[i].name,newAch[i].icon);showSparkles(8);
+    }
+    updateCrowns();
+}
+function updateCrowns(){
+    var crowns=getCrownUsers();var hc=hasCrown(did);
+    document.getElementById('homeCrown').style.display=hc?'block':'none';
+    var pc=hasCrown(did);
+    document.getElementById('profCrown').style.display=pc?'block':'none';
+}
+function refreshProf(){
+    var a=gA();if(!a)return;
+    document.getElementById('profName').textContent=a.name;
+    document.getElementById('profUID').textContent=did;
+    var r=gRank(a.wins||0);document.getElementById('profRank').innerHTML='<span class="'+r.cls+'">'+r.name+'</span>';
+    document.getElementById('profPts').textContent=a.points;document.getElementById('profWins').textContent=a.wins||0;
+    document.getElementById('profVIP').style.display=(a.totalBought||0)>=50000?'inline-flex':'none';
+    updateCrowns();
+}
+function refreshLevelSel(){
+    ['easy','medium','hard','extreme'].forEach(function(l){document.getElementById('lvl'+l.charAt(0).toUpperCase()+l.slice(1)).classList.remove('selected');});
+    document.getElementById('lvl'+selLevel.charAt(0).toUpperCase()+selLevel.slice(1)).classList.add('selected');
+}
+function selectLevel(l){selLevel=l;refreshLevelSel();}
+function refreshTrainLevelSel(){
+    ['easy','medium','hard','extreme'].forEach(function(l){document.getElementById('trLvl'+l.charAt(0).toUpperCase()+l.slice(1)).classList.remove('selected');});
+    document.getElementById('trLvl'+trainLevel.charAt(0).toUpperCase()+trainLevel.slice(1)).classList.add('selected');
+}
+function selectTrainLevel(l){trainLevel=l;refreshTrainLevelSel();}
+
+// ==================== WHEEL ====================
+var wheelPrizes=[50,100,30,200,10,500,5,1000,20,300],spinning=false;
+function spinWheel(){
+    if(spinning)return;var a=gA();if(!a)return;
+    var today=new Date().toDateString();
+    if(a.lastWheel===today){toast('❌ ဒီနေ့ပြီး');return;}
+    spinning=true;
+    var deg=1080+Math.floor(Math.random()*360);
+    document.getElementById('wheel').style.transform='rotate('+deg+'deg)';
+    for(var i=0;i<Math.floor(deg/36);i++){setTimeout(function(){sfxWheel();},i*100);}
+    setTimeout(function(){
+        var prize=wheelPrizes[Math.floor(Math.random()*wheelPrizes.length)];
+        a.points+=prize;a.lastWheel=today;sA(a);
+        document.getElementById('wheel').style.transform='rotate(0deg)';
+        toast('🎉 '+prize+' Pts ရပြီ!');refreshHome();spinning=false;
+    },3500);
+}
+
+// ==================== LOBBY ====================
+var lobbyPoll=null;
+function refreshLobby(){
+    var a=gA();document.getElementById('lPts').textContent=a?a.points:0;
+    var l=gLobby(),now=Date.now(),fresh=[];
+    for(var i=0;i<l.length;i++){if(now-l[i].time<30000&&l[i].level===selLevel)fresh.push(l[i]);}
+    var h='',mw=a?a.wins||0:0;
+    for(var i=0;i<fresh.length;i++){
+        if(fresh[i].uid!==did){
+            var opp=gByUID(fresh[i].uid);
+            if(opp&&canPlay(mw,opp.wins||0)){
+                var oppCrown=hasCrown(fresh[i].uid);
+                h+='<div class="list-item" onclick="challenge(\''+fresh[i].uid+'\')"><span>'+(oppCrown?'👑 ':'')+opp.name+'</span><span class="badge badge-gold">'+levels[selLevel].icon+'</span></div>';
+            }
+        }
+    }
+    document.getElementById('lobbyList').innerHTML=h||'<p class="text-muted text-center">စောင့်နေသူမရှိ</p>';
+}
+function joinLobby(){
+    var a=gA();if(!a||a.points<levels[selLevel].cost){toast('❌ Points မလောက်');return;}
+    var l=gLobby(),nl=[];for(var i=0;i<l.length;i++){if(!(l[i].uid===did&&l[i].level===selLevel))nl.push(l[i]);}
+    nl.push({uid:did,name:a.name,time:Date.now(),level:selLevel});sLobby(nl);refreshLobby();
+    if(lobbyPoll)clearInterval(lobbyPoll);lobbyPoll=setInterval(refreshLobby,2000);startPollGame(false);
+}
+function challenge(oid){
+    var a=gA(),opp=gByUID(oid),lv=levels[selLevel];
+    if(!opp||a.points<lv.cost||!canPlay(a.wins||0,opp.wins||0)){toast('❌ မရ');return;}
+    a.points-=lv.cost;a.games++;sA(a);
+    sGame({p1:did,p2:oid,p1n:a.name,p2n:opp.name,level:selLevel,rope:0,winner:'',active:true,done:false,loserDone:false,mode:'online'});
+    var l=gLobby(),nl=[];for(var i=0;i<l.length;i++){if(l[i].uid!==did&&l[i].uid!==oid)nl.push(l[i]);}sLobby(nl);
+    if(lobbyPoll)clearInterval(lobbyPoll);startGamePlay();
+}
+function startPollGame(isTrain){var poll=setInterval(function(){var g=gGame();if(g&&g.active&&((g.p1===did||g.p2===did)||isTrain)){clearInterval(poll);if(lobbyPoll)clearInterval(lobbyPoll);startGamePlay();}},1000);}
+
+// ==================== TRAINING ====================
+function startTraining(){
+    var a=gA();if(!a)return;var lv=levels[trainLevel];
+    sGame({p1:did,p2:'ai',p1n:a.name,p2n:'🤖 AI ('+lv.name+')',level:trainLevel,rope:0,winner:'',active:true,done:false,loserDone:true,mode:'training',aiSpeed:lv.aiSpeed});
+    startGamePlay();
+}
+
+// ==================== GAME PLAY ====================
+var gamePoll=null,comboCount=0,lastTapTime=0;
+function startGamePlay(){
+    var g=gGame();if(!g){navTo('home');return;}
+    var isTrain=g.mode==='training',lv=levels[g.level];
+    document.getElementById('gpTitle').textContent=isTrain?'🏋️ Training ('+lv.name+')':'⚡ '+lv.icon+' '+lv.name;
+    document.getElementById('gpMode').textContent=isTrain?'Training':'Online';
+    document.getElementById('gpReward').textContent=isTrain?'0 (Free)':'+'+lv.reward;
+    document.getElementById('leftAv').textContent='🐂';document.getElementById('rightAv').textContent=isTrain?'🤖':'🤖';
+    document.getElementById('leftNm').textContent=g.p1n;document.getElementById('rightNm').textContent=g.p2n;
+    document.getElementById('leftSc').textContent='0';document.getElementById('rightSc').textContent='0';
+    document.getElementById('ropeEmoji').textContent='⚪';document.getElementById('ropeLabel').textContent='အလယ်';
+    document.getElementById('ropeProgress').style.width='50%';
+    document.getElementById('winnerBanner').style.display='none';
+    document.getElementById('leftBox').classList.remove('winner');document.getElementById('rightBox').classList.remove('winner');
+    var lb=document.getElementById('leftBtn'),rb=document.getElementById('rightBtn');
+    lb.className='tap-btn active';lb.disabled=false;rb.className='tap-btn';rb.disabled=isTrain?true:(did===g.p2?false:true);
+    if(did===g.p2){lb.className='tap-btn';lb.disabled=true;rb.className='tap-btn active';rb.disabled=false;}
+    document.getElementById('chatCard').style.display=isTrain?'none':'block';
+    document.getElementById('gameChat').innerHTML='<p class="text-muted">Chat...</p>';document.getElementById('chatInput').value='';
+    comboCount=0;lastTapTime=0;
+    navTo('gameplay');if(gamePoll)clearInterval(gamePoll);gamePoll=setInterval(updateGame,120);
+    if(isTrain)startAITaps();
+}
+function startAITaps(){
+    var g=gGame();if(!g||g.mode!=='training')return;
+    var iv=setInterval(function(){
+        var gg=gGame();if(!gg||!gg.active||gg.winner||gg.mode!=='training'){clearInterval(iv);return;}
+        gg.rope=Math.min(20,gg.rope+1);sGame(gg);updateGameDisplay();
+        if(gg.rope>=20){gg.winner=gg.p2;gg.wname=gg.p2n;gg.active=false;sGame(gg);clearInterval(iv);}
+    },g.aiSpeed||800);
+}
+function updateGame(){
+    var g=gGame();if(!g)return;updateGameDisplay();
+    if(g.winner&&g.active){
+        document.getElementById('winnerBanner').style.display='block';
+        document.getElementById('winnerBanner').textContent=g.winner==='draw'?'🤝 သရေ':'🏆 '+g.wname+' အနိုင်ရ!';
+        document.getElementById('leftBtn').disabled=true;document.getElementById('rightBtn').disabled=true;
+        if(g.winner===g.p1)document.getElementById('leftBox').classList.add('winner');
+        else if(g.winner===g.p2)document.getElementById('rightBox').classList.add('winner');
+        if(g.mode==='online'){
+            if(did===g.winner&&!g.done){
+                var a=gA(),lv=levels[g.level],prevWins=a.wins||0;
+                a.points+=lv.reward;a.wins++;a.streak=(a.streak||0)+1;
+                if(a.streak>1){var bonus=Math.floor(lv.reward*0.1*Math.min(a.streak,10));a.points+=bonus;}
+                if(a.streak>(a.bestStreak||0))a.bestStreak=a.streak;sA(a);
+                g.done=true;sGame(g);sfxWin();showConfetti();showSparkles(15);
+                toast('🎉 +'+lv.reward+' Pts'+(a.streak>1?' | 🔥 x'+a.streak:''));
+                setTimeout(function(){refreshHome();},500);
+            }
+            if(did!==g.winner&&!g.loserDone&&g.winner!=='draw'){
+                g.loserDone=true;var a2=gA();a2.streak=0;sA(a2);sGame(g);sfxLose();toast('😞 ရှုံး');
+            }
+        }else{
+            if(!g.done){g.done=true;sGame(g);
+                if(g.winner===g.p1){sfxWin();showConfetti();showSparkles(10);toast('🎉 Training အနိုင်ရ!');}
+                else{sfxLose();toast('😞 AI နိုင် - ထပ်ကြိုးစားပါ');}
+            }
+        }
+    }
+}
+function updateGameDisplay(){
+    var g=gGame();if(!g)return;
+    var ls=Math.abs(Math.min(0,g.rope)),rs=Math.abs(Math.max(0,g.rope));
+    document.getElementById('leftSc').textContent=ls;document.getElementById('rightSc').textContent=rs;
+    var pct=(g.rope+20)/40*100;document.getElementById('ropeProgress').style.width=pct+'%';
+    var ic='⚪';if(g.rope<=-16)ic='🔴🔴';else if(g.rope<=-8)ic='🔴';else if(g.rope<=-3)ic='🟠';
+    else if(g.rope>=16)ic='🔵🔵';else if(g.rope>=8)ic='🔵';else if(g.rope>=3)ic='🟣';
+    document.getElementById('ropeEmoji').textContent=ic;
+}
+function gameTap(side){
+    iA();var g=gGame();if(!g||!g.active||g.winner)return;
+    if(g.mode==='online'&&((side==='L'&&did!==g.p1)||(side==='R'&&did!==g.p2)))return;
+    sfxTap();var now=Date.now();
+    if(now-lastTapTime<300){comboCount++;if(comboCount>0&&comboCount%5===0)showCombo(comboCount);}
+    else{comboCount=0;}lastTapTime=now;
+    var sp=1+Math.floor(comboCount/10)*0.1;
+    g.rope+=(side==='L'?-sp:sp);g.rope=Math.max(-20,Math.min(20,g.rope));
+    if(g.rope<=-20){g.winner=g.p1;g.wname=g.p1n;g.active=false;}
+    if(g.rope>=20){g.winner=g.p2;g.wname=g.p2n;g.active=false;}
+    sGame(g);updateGameDisplay();
+}
+function exitGame(){var g=gGame();if(g&&g.active&&!g.winner&&g.mode==='online'){g.active=false;g.winner=g.p1===did?g.p2:g.p1;g.wname=g.p1===did?g.p2n:g.p1n;sGame(g);var a=gA();a.streak=0;sA(a);}clearPolls();navTo('home');}
+function showConfetti(){for(var i=0;i<30;i++){var el=document.createElement('div');el.style.cssText='position:fixed;width:10px;height:10px;z-index:999;left:'+Math.random()*100+'%;top:-20px;background:hsl('+Math.random()*360+',100%,50%);border-radius:50%;animation:confettiFall '+(2+Math.random()*3)+'s linear forwards;pointer-events:none;';document.body.appendChild(el);setTimeout(function(e){if(e.parentNode)e.parentNode.removeChild(e);},5000,el);}}
+
+// ==================== CHAT ====================
+var chatWith='admin';
+function refreshChatScreen(){refreshChat();}
+function showUserChats(){document.getElementById('chatUsers').style.display='block';var all=gAll(),h='';for(var i=0;i<all.length;i++){if(all[i].uid!==did)h+='<div class="list-item" onclick="chatWith=\''+all[i].uid+'\';document.getElementById(\'chatUsers\').style.display=\'none\';refreshChat();">'+all[i].name+' ('+all[i].uid+')</div>';}document.getElementById('chatUserList').innerHTML=h||'<p>မရှိ</p>';}
+function showAdminChat(){chatWith='admin';document.getElementById('chatUsers').style.display='none';refreshChat();}
+function refreshChat(){
+    var ms=[],box=document.getElementById('chatArea');
+    if(chatWith==='admin')ms=gAdminMsgs();else{ms=gMsgs(did);ms=ms.filter(function(m){return m.from===chatWith||m.to===chatWith;});}
+    var h='';for(var i=0;i<ms.length;i++)h+='<div class="chat-msg"><span class="chat-name">'+(ms[i].from===did?'သင်':ms[i].fromName)+' ('+(ms[i].from===did?did:ms[i].from)+'):</span> '+ms[i].msg+'</div>';
+    box.innerHTML=h||'<p class="text-muted">မရှိ</p>';box.scrollTop=box.scrollHeight;
+}
+function sendMainChat(){var m=document.getElementById('mainChatInput').value.trim();if(!m)return;var a=gA();if(!a)return;if(chatWith==='admin')sAdminMsgs({from:did,fromName:a.name,msg:m,time:Date.now()});else{sMsgs(did,{from:did,to:chatWith,fromName:a.name,msg:m,time:Date.now()});sMsgs(chatWith,{from:did,to:chatWith,fromName:a.name,msg:m,time:Date.now()});}document.getElementById('mainChatInput').value='';refreshChat();}
+function sendGameChat(){var m=document.getElementById('chatInput').value.trim();if(!m)return;var a=gA();if(!a)return;var g=gGame();if(!g||!g.active)return;var to=g.p1===did?g.p2:g.p1;sMsgs(did,{from:did,to:to,fromName:a.name,msg:m,time:Date.now()});sMsgs(to,{from:did,to:to,fromName:a.name,msg:m,time:Date.now()});var box=document.getElementById('gameChat');box.innerHTML+='<div class="chat-msg"><span class="chat-name">သင်:</span> '+m+'</div>';box.scrollTop=box.scrollHeight;document.getElementById('chatInput').value='';}
+
+// ==================== WALLET ====================
+var buyPkg={pts:1000,price:1000},buyMethod='wave',coMethod='wave',buySSData='';
+function refreshWallet(){var a=gA();document.getElementById('walPts').textContent=a?a.points:0;}
+function selectBuyPkg(pts,price){buyPkg={pts:pts,price:price};['pkg1000','pkg5000','pkg10000'].forEach(function(id){document.getElementById(id).style.borderColor='rgba(255,255,255,0.1)';});document.getElementById('pkg'+pts).style.borderColor='var(--gold)';}
+function selectBuyMethod(m){buyMethod=m;document.getElementById('buyWave').style.borderColor=m==='wave'?'var(--gold)':'rgba(255,255,255,0.1)';document.getElementById('buyKpay').style.borderColor=m==='kpay'?'var(--gold)':'rgba(255,255,255,0.1)';}
+function selectCO(m){coMethod=m;document.getElementById('coWave').style.borderColor=m==='wave'?'var(--gold)':'rgba(255,255,255,0.1)';document.getElementById('coKpay').style.borderColor=m==='kpay'?'var(--gold)':'rgba(255,255,255,0.1)';}
+function previewBuySS(){var f=document.getElementById('buySS').files[0];if(!f)return;var r=new FileReader();r.onload=function(e){buySSData=e.target.result;document.getElementById('buySSPreview').style.display='block';document.getElementById('buySSPreview').src=e.target.result;};r.readAsDataURL(f);}
+function submitBuy(){
+    var a=gA();if(!a)return;var ph=document.getElementById('buyPhone').value.trim();
+    if(!ph||ph.length<9){toast('❌ ဖုန်းထည့်');return;}
+    var g=gCR();g.push({uid:did,name:a.name,type:'buypoints',amt:buyPkg.pts,price:buyPkg.price,phone:ph,method:buyMethod,ss:buySSData,date:new Date().toISOString(),status:'pending'});
+    sCR(g);toast('✅ တင်ပြီး! Admin အတည်ပြုပါက Pts ရမည်');sfxBuy();buySSData='';document.getElementById('buySSPreview').style.display='none';
+}
+function doCashOut(){
+    var a=gA();if(!a)return;var amt=parseInt(document.getElementById('coAmt').value),ph=document.getElementById('coPhone').value.trim();
+    if(!amt||amt<5000||!ph){toast('❌ ဖြည့်ပါ');return;}if(amt>a.points){toast('❌ မလောက်');return;}
+    a.points-=amt;sA(a);var g=gCR();g.push({uid:did,name:a.name,type:'cashout',amt:amt,phone:ph,method:coMethod,date:new Date().toISOString(),status:'pending'});
+    sCR(g);refreshWallet();toast('✅ တင်ပြီး');
+}
+function transferPoints(){
+    var a=gA();if(!a)return;var uid=document.getElementById('tfUID').value.trim(),amt=parseInt(document.getElementById('tfAmt').value);
+    if(!uid||!amt||amt<100){toast('❌ ဖြည့်');return;}if(amt>a.points){toast('❌ မလောက်');return;}
+    var to=gByUID(uid);if(!to||uid===did){toast('❌ မရ');return;}
+    a.points-=amt;sA(a);to.points+=amt;localStorage.setItem('acc_'+uid,JSON.stringify(to));
+    var t={from:did,to:uid,toName:to.name,amt:amt,time:Date.now()};gTF().push(t);sTF(gTF());
+    var tfTo=JSON.parse(localStorage.getItem('tf_'+uid)||'[]');tfTo.push(t);localStorage.setItem('tf_'+uid,JSON.stringify(tfTo));
+    sfxTransfer();toast('✅ '+amt+' Pts → '+to.name);refreshWallet();
+}
+
+// ==================== ADMIN ====================
+var isAdmin=false,adminTab='users';
+function adminLogin(){if(document.getElementById('adminPass').value==='admin123'){isAdmin=true;document.getElementById('adminPanel').style.display='block';adminRefresh();}else{document.getElementById('adminMsg').textContent='❌ မှား';}}
+function adminRefresh(){
+    if(!isAdmin)return;var c='';
+    if(adminTab==='users'){var all=gAll();for(var i=0;i<all.length;i++){var a=all[i],r=gRank(a.wins||0);c+='<div class="list-item"><span>'+a.name+'</span><span class="'+r.cls+'">'+r.name+'</span><span style="font-size:10px;color:#888;">ID: '+a.uid+'</span><span>💰'+a.points+'</span><button class="btn btn-green btn-sm" onclick="adminAdj(\''+a.uid+'\',1000)">+1k</button><button class="btn btn-red btn-sm" onclick="adminAdj(\''+a.uid+'\',-500)">-500</button></div>';}}
+    else if(adminTab==='detail'){c='<p class="text-muted">User ID ရိုက်ထည့်၍ အသေးစိတ်ကြည့်ပါ</p><input class="input" id="admSearchUID" placeholder="User ID"><button class="btn btn-blue btn-sm" onclick="adminShowDetail()">ကြည့်မည်</button><div id="admDetailResult"></div>';}
+    else if(adminTab==='buy'||adminTab==='cashout'){var cr=gCR();for(var i=cr.length-1;i>=0;i--){var r=cr[i];if(r.type===adminTab){c+='<div class="list-item"><span>'+(r.type==='cashout'?'💵':'💰')+' '+r.name+' ('+r.uid+')</span><span>'+(r.type==='cashout'?'Ks'+r.amt:'Pts'+r.amt)+'</span><span>📱'+r.phone+'</span>';if(r.ss)c+='<img src="'+r.ss+'" style="width:40px;height:40px;border-radius:5px;cursor:pointer;" onclick="window.open(\''+r.ss+'\')">';if(r.status==='pending'){c+='<button class="btn btn-green btn-sm" onclick="adminApprove('+i+')">✅</button><button class="btn btn-red btn-sm" onclick="adminReject('+i+')">❌</button>';}else{c+='<span class="badge badge-'+(r.status==='approved'?'green':'red')+'">'+r.status+'</span>';}c+='</div>';}}}
+    else if(adminTab==='bank'){c='<div><b>Bank ပြင်ရန်</b><br>Wave: <input class="input" id="admW" value="'+adminBank.wave+'"><br>KPay: <input class="input" id="admK" value="'+adminBank.kpay+'"><br><button class="btn btn-blue btn-sm" onclick="adminBank.wave=document.getElementById(\'admW\').value;adminBank.kpay=document.getElementById(\'admK\').value;saveAdminBank();adminRefresh();">💾 သိမ်း</button></div>';}
+    else if(adminTab==='msg'){var ms=gAdminMsgs();for(var i=ms.length-1;i>=0;i--)c+='<div class="chat-msg"><b>'+ms[i].fromName+' ('+ms[i].from+'):</b> '+ms[i].msg+'</div>';document.getElementById('adminAction').innerHTML='<div class="flex gap-1"><input class="input" id="admReplyUID" placeholder="User ID"><input class="input" id="admReply" placeholder="ပြန်စာ"></div><button class="btn btn-blue btn-sm w-full" onclick="adminReply()">📨 ပို့</button>';}
+    document.getElementById('adminContent').innerHTML=c||'<p class="text-muted">မရှိ</p>';
+}
+function adminShowDetail(){
+    var uid=document.getElementById('admSearchUID').value.trim();
+    var a=gByUID(uid);if(!a){document.getElementById('admDetailResult').innerHTML='<p class="text-muted">User မရှိပါ</p>';return;}
+    var r=gRank(a.wins||0),crown=hasCrown(uid);
+    var h='<div class="card card-royal mt-1"><b>'+a.name+'</b> '+(crown?'👑':'')+'<br>';
+    h+='🆔 ID: '+uid+'<br>';
+    h+='🎖️ Rank: <span class="'+r.cls+'">'+r.name+'</span><br>';
+    h+='💰 Points: '+a.points+'<br>';
+    h+='🏆 Wins: '+(a.wins||0)+'<br>';
+    h+='🎮 Games: '+(a.games||0)+'<br>';
+    h+='🔥 Streak: '+(a.streak||0)+' (Best: '+(a.bestStreak||0)+')<br>';
+    h+='💎 VIP: '+((a.totalBought||0)>=50000?'Yes':'No')+'<br>';
+    h+='💰 Total Bought: '+(a.totalBought||0)+' Pts<br></div>';
+    document.getElementById('admDetailResult').innerHTML=h;
+}
+function adminAdj(uid,d){var a=gByUID(uid);if(a){a.points=Math.max(0,a.points+d);localStorage.setItem('acc_'+uid,JSON.stringify(a));adminRefresh();}}
+function adminApprove(idx){var cr=gCR();if(cr[idx]){cr[idx].status='approved';if(cr[idx].type==='buypoints'){var a=gByUID(cr[idx].uid);if(a){a.points+=cr[idx].amt;a.totalBought=(a.totalBought||0)+cr[idx].amt;localStorage.setItem('acc_'+cr[idx].uid,JSON.stringify(a));}}sCR(cr);adminRefresh();toast('✅ အတည်ပြု');}}
+function adminReject(idx){var cr=gCR();if(cr[idx]){cr[idx].status='rejected';sCR(cr);adminRefresh();toast('❌ ငြင်း');}}
+function adminReply(){var m=document.getElementById('admReply').value.trim(),u=document.getElementById('admReplyUID').value.trim();if(m&&u){sMsgs(u,{from:'admin',to:u,fromName:'Admin',msg:m,time:Date.now()});adminRefresh();toast('📨 ပို့ပြီး');}}
+
+// ==================== CLEANUP ====================
+function clearPolls(){if(gamePoll)clearInterval(gamePoll);if(lobbyPoll)clearInterval(lobbyPoll);gamePoll=null;lobbyPoll=null;cGame();}
+function doLogout(){clearPolls();dA();navTo('login');toast('ထွက်ပြီး');}
+
+// ==================== INIT ====================
+var acc=gA();if(acc){navTo('home');refreshHome();}else{navTo('login');}
+cGame();sLobby([]);selectLevel('easy');selectBuyMethod('wave');selectCO('wave');
+</script>
+</body>
+</html>
